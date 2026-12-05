@@ -123,7 +123,7 @@
     .points-pill { padding: 6px 11px; border-radius: 99px; color: #176846; background: var(--green-pale); font-size: 12px; font-weight: 900; white-space: nowrap; }
     .question-count { margin-top: 26px; color: var(--muted); font-size: 12px; font-weight: 800; }
     .prompt { margin: 9px 0 20px; color: var(--navy); font-size: clamp(20px, 3vw, 27px); font-weight: 900; }
-    .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
     .answer {
       min-height: 55px; padding: 12px 15px; border: 2px solid var(--line); border-radius: 13px;
       color: var(--ink); background: white; text-align: left; font-weight: 800; transition: .15s;
@@ -187,6 +187,27 @@
     .cheat-card:nth-child(2) h3 { color: var(--green); }
     .cheat-card p { margin: 4px 0; color: var(--ink); font-size: 13px; }
     footer { padding: 0 0 28px; color: var(--muted); text-align: center; font-size: 12px; }
+    .city { font: inherit; color: inherit; }
+    .city:disabled { cursor: default; }
+    .fact-box { margin-top: 14px; padding: 16px; border-radius: 14px; background: #fff7da; }
+    .fact-box h3 { margin: 0 0 6px; color: var(--navy); font-size: 16px; }
+    .fact-box p { margin: 4px 0 10px; font-size: 14px; }
+    .fact-box .answers { margin-bottom: 4px; }
+    .wrong-sentence { margin: 0 0 14px; padding: 12px 15px; border-radius: 12px; background: #fff1ef; font-weight: 800; }
+    select { font: inherit; min-height: 48px; padding: 8px 12px; margin: 16px 0; max-width: 100%; border: 2px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+    .journal-list { padding-left: 20px; font-size: 14px; }
+    .match-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; margin: 10px 0 4px; }
+    .match-card {
+      min-height: 60px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px;
+      color: var(--ink); background: white; font-weight: 800; font-size: 14px; text-align: center;
+      display: flex; align-items: center; justify-content: center; transition: .12s;
+    }
+    .match-card.selected { border-color: var(--blue); background: var(--blue-pale); }
+    .match-card.matched { border-color: #56b481; color: #176846; background: var(--green-pale); cursor: default; }
+    .match-card.wrong { border-color: #e5a19a; color: #a23c34; background: #fff1ef; }
+    .match-card:disabled { cursor: default; }
+    .match-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; font-weight: 800; margin-top: 4px; }
+    .cheat-card.wide { grid-column: 1 / -1; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
     @media (max-width: 720px) {
@@ -234,10 +255,11 @@
 
     <section class="road-panel" aria-labelledby="route-title">
       <div class="section-heading">
-        <div><h2 id="route-title">🗺️ Your USA roadtrip</h2><p>Earn XP to unlock the next stop on the map.</p></div>
+        <div><h2 id="route-title">🗺️ Your USA roadtrip</h2><p>Earn XP to unlock the next stop. Tap an unlocked city to discover a fact.</p></div>
         <div class="route-progress" id="level-label">LEVEL 1 OF 9</div>
       </div>
       <div class="route" id="route" aria-label="Roadtrip cities"></div>
+      <div id="fact-box" aria-live="polite"></div>
       <div class="road-footer">
         <div class="progress-copy" id="progress-copy">Start in New York and collect your first XP!</div>
         <div class="progress-track" role="progressbar" aria-label="Progress to next city" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -250,6 +272,13 @@
       <button class="tab" id="tab-quiz" role="tab" aria-selected="true" aria-controls="activity-content" data-activity="quiz">✏️ Multiple choice</button>
       <button class="tab" id="tab-gap" role="tab" aria-selected="false" aria-controls="activity-content" data-activity="gap">🧩 Fill in the gap</button>
       <button class="tab" id="tab-sort" role="tab" aria-selected="false" aria-controls="activity-content" data-activity="sort">🎯 Verb sort</button>
+      <button class="tab" id="tab-both" role="tab" aria-selected="false" aria-controls="activity-content" data-activity="both">🔀 Both forms?</button>
+      <button class="tab" id="tab-prep" role="tab" aria-selected="false" aria-controls="activity-content" data-activity="prep">🚦 Prepositions &amp; subjects</button>
+      <button class="tab" id="tab-fix" role="tab" aria-selected="false" aria-controls="activity-content" data-activity="fix">🔧 Fix the mistake</button>
+      <button class="tab" id="tab-journal" role="tab" aria-selected="false" aria-controls="activity-content" data-activity="journal">📓 Travel journal</button>
+      <button class="tab" id="tab-vmatch" role="tab" aria-selected="false" aria-controls="activity-content" data-activity="vmatch">🃏 Vocab match</button>
+      <button class="tab" id="tab-vquiz" role="tab" aria-selected="false" aria-controls="activity-content" data-activity="vquiz">🧠 Vocab quiz</button>
+      <button class="tab" id="tab-vgap" role="tab" aria-selected="false" aria-controls="activity-content" data-activity="vgap">📝 Vocab gap fill</button>
     </nav>
 
     <section class="activity-panel" id="activity-content" role="tabpanel" aria-labelledby="tab-quiz" tabindex="0"></section>
@@ -264,15 +293,32 @@
       <div class="cheat-grid">
         <article class="cheat-card">
           <h3>Use a gerund (verb + -ing)</h3>
-          <p>Common verbs: <strong>enjoy, finish, avoid, mind, suggest, keep</strong></p>
+          <p>Common verbs: <strong>enjoy, finish, avoid, mind, suggest, keep, practise, imagine, give up</strong></p>
           <p>“We enjoy <strong>exploring</strong> new places.”</p>
           <p>“She finished <strong>packing</strong> her suitcase.”</p>
         </article>
         <article class="cheat-card">
           <h3>Use to + the base verb</h3>
-          <p>Common verbs: <strong>want, hope, decide, plan, promise, learn</strong></p>
+          <p>Common verbs: <strong>want, hope, decide, plan, promise, learn, agree, offer, refuse, would like</strong></p>
           <p>“I hope <strong>to visit</strong> California.”</p>
           <p>“They decided <strong>to take</strong> the train.”</p>
+        </article>
+        <article class="cheat-card">
+          <h3>Both forms, (almost) the same meaning</h3>
+          <p><strong>like, love, start</strong></p>
+          <p>“I love <strong>travelling</strong>.” = “I love <strong>to travel</strong>.”</p>
+          <p>Careful: <strong>would like / would love</strong> + to-infinitive only.</p>
+        </article>
+        <article class="cheat-card">
+          <h3>★ Expert: both forms, different meaning</h3>
+          <p><strong>stop doing</strong>: end an activity. <strong>stop to do</strong>: pause in order to do something.</p>
+          <p><strong>remember / forget doing</strong>: a memory of the past. <strong>remember / forget to do</strong>: a task you have to do.</p>
+        </article>
+        <article class="cheat-card wide">
+          <h3>Gerund after prepositions and as a subject</h3>
+          <p>“I’m interested <strong>in learning</strong> about the USA.” “She is good <strong>at singing</strong>.”</p>
+          <p>“<strong>Swimming</strong> is fun.”</p>
+          <p>“to” can be a preposition too: “I look forward <strong>to seeing</strong> you.”</p>
         </article>
       </div>
     </section>
@@ -320,44 +366,270 @@
         { prompt: "I don't mind ______ for a few minutes.", answers: ["waiting", "to wait"], correct: 0, explain: "Mind is followed by a gerund: don't mind waiting." },
         { prompt: "She wants ______ a photo of the skyline.", answers: ["taking", "to take"], correct: 1, explain: "Want is followed by to + the base verb: wants to take." },
         { prompt: "My friends enjoy ______ new foods.", answers: ["trying", "to try"], correct: 0, explain: "Enjoy is followed by a gerund: enjoy trying." },
-        { prompt: "He plans ______ the whole family along.", answers: ["bringing", "to bring"], correct: 1, explain: "Plan is followed by to + the base verb: plans to bring." }
+        { prompt: "He plans ______ the whole family along.", answers: ["bringing", "to bring"], correct: 1, explain: "Plan is followed by to + the base verb: plans to bring." },
+        { prompt: 'You should practise ______ English every day.', answers: ['speaking', 'to speak'], correct: 0, explain: 'Practise is followed by a gerund: practise speaking.' },
+        { prompt: 'Can you imagine ______ in New York?', answers: ['living', 'to live'], correct: 0, explain: 'Imagine is followed by a gerund: imagine living.' },
+        { prompt: 'My uncle gave up ______ last year.', answers: ['smoking', 'to smoke'], correct: 0, explain: 'Give up is followed by a gerund: gave up smoking.' },
+        { prompt: 'Sam agreed ______ the map.', answers: ['carrying', 'to carry'], correct: 1, explain: 'Agree is followed by to + the base verb: agreed to carry.' },
+        { prompt: 'The guide offered ______ us around.', answers: ['showing', 'to show'], correct: 1, explain: 'Offer is followed by to + the base verb: offered to show.' },
+        { prompt: 'The driver refused ______ in the storm.', answers: ['leaving', 'to leave'], correct: 1, explain: 'Refuse is followed by to + the base verb: refused to leave.' },
+        { prompt: 'I would like ______ a burger, please.', answers: ['having', 'to have'], correct: 1, explain: 'Would like is followed by to + the base verb: would like to have.' }
       ];
       const gapQuestions = [
-        { prompt: "My brother enjoys ______ soccer with his friends.", answers: ["playing"], explain: "Enjoy is followed by a gerund: playing." },
-        { prompt: "We hope ______ the Space Needle in Seattle.", answers: ["to visit"], explain: "Hope is followed by to + the base verb: to visit." },
-        { prompt: "I finished ______ my homework before the trip.", answers: ["doing"], explain: "Finish is followed by a gerund: doing." },
-        { prompt: "They decided ______ a break at the next stop.", answers: ["to take"], explain: "Decide is followed by to + the base verb: to take." },
-        { prompt: "Would you mind ______ me with this map?", answers: ["helping"], explain: "Mind is followed by a gerund: helping." },
-        { prompt: "Our family plans ______ to Miami in July.", answers: ["to travel"], explain: "Plan is followed by to + the base verb: to travel." },
-        { prompt: "She avoids ______ too close to the edge.", answers: ["standing"], explain: "Avoid is followed by a gerund: standing." },
-        { prompt: "I want ______ my grandparents this weekend.", answers: ["to call"], explain: "Want is followed by to + the base verb: to call." },
-        { prompt: "He suggested ______ the famous music museum.", answers: ["visiting"], explain: "Suggest is followed by a gerund: visiting." },
-        { prompt: "We hope ______ the sunset over the ocean.", answers: ["to watch"], explain: "Hope is followed by to + the base verb: to watch." },
-        { prompt: "Keep ______ your new English words every day.", answers: ["practicing", "practising"], explain: "Keep is followed by a gerund: practicing." },
-        { prompt: "I promise ______ you a postcard from Chicago.", answers: ["to send"], explain: "Promise is followed by to + the base verb: to send." },
-        { prompt: "They finished ______ their bags for the road trip.", answers: ["packing"], explain: "Finish is followed by a gerund: packing." },
-        { prompt: "My cousin learned ______ a horse in Texas.", answers: ["to ride"], explain: "Learn is followed by to + the base verb: to ride." },
-        { prompt: "Do you enjoy ______ in the mountains?", answers: ["hiking"], explain: "Enjoy is followed by a gerund: hiking." },
-        { prompt: "We decided ______ the train to New York.", answers: ["to take"], explain: "Decide is followed by to + the base verb: to take." },
-        { prompt: "She doesn't mind ______ early for the flight.", answers: ["waking up"], explain: "Mind is followed by a gerund: waking up." },
-        { prompt: "I want ______ the Golden Gate Bridge.", answers: ["to see"], explain: "Want is followed by to + the base verb: to see." },
-        { prompt: "They avoid ______ too fast on rainy roads.", answers: ["driving"], explain: "Avoid is followed by a gerund: driving." },
-        { prompt: "He plans ______ a new guitar in Nashville.", answers: ["to buy"], explain: "Plan is followed by to + the base verb: to buy." }
+        { prompt: "My brother enjoys ______ soccer with his friends. (play)", answers: ["playing"], explain: "Enjoy is followed by a gerund: playing." },
+        { prompt: "We hope ______ the Space Needle in Seattle. (visit)", answers: ["to visit"], explain: "Hope is followed by to + the base verb: to visit." },
+        { prompt: "I finished ______ my homework before the trip. (do)", answers: ["doing"], explain: "Finish is followed by a gerund: doing." },
+        { prompt: "They decided ______ a break at the next stop. (take)", answers: ["to take"], explain: "Decide is followed by to + the base verb: to take." },
+        { prompt: "Would you mind ______ me with this map? (help)", answers: ["helping"], explain: "Mind is followed by a gerund: helping." },
+        { prompt: "Our family plans ______ to Miami in July. (travel)", answers: ["to travel"], explain: "Plan is followed by to + the base verb: to travel." },
+        { prompt: "She avoids ______ too close to the edge. (stand)", answers: ["standing"], explain: "Avoid is followed by a gerund: standing." },
+        { prompt: "I want ______ my grandparents this weekend. (call)", answers: ["to call"], explain: "Want is followed by to + the base verb: to call." },
+        { prompt: "He suggested ______ the famous music museum. (visit)", answers: ["visiting"], explain: "Suggest is followed by a gerund: visiting." },
+        { prompt: "We hope ______ the sunset over the ocean. (watch)", answers: ["to watch"], explain: "Hope is followed by to + the base verb: to watch." },
+        { prompt: "Keep ______ your new English words every day. (practise)", answers: ["practicing", "practising"], explain: "Keep is followed by a gerund: practicing." },
+        { prompt: "I promise ______ you a postcard from Chicago. (send)", answers: ["to send"], explain: "Promise is followed by to + the base verb: to send." },
+        { prompt: "They finished ______ their bags for the road trip. (pack)", answers: ["packing"], explain: "Finish is followed by a gerund: packing." },
+        { prompt: "My cousin learned ______ a horse in Texas. (ride)", answers: ["to ride"], explain: "Learn is followed by to + the base verb: to ride." },
+        { prompt: "Do you enjoy ______ in the mountains? (hike)", answers: ["hiking"], explain: "Enjoy is followed by a gerund: hiking." },
+        { prompt: "We decided ______ the train to New York. (take)", answers: ["to take"], explain: "Decide is followed by to + the base verb: to take." },
+        { prompt: "She doesn't mind ______ early for the flight. (wake up)", answers: ["waking up"], explain: "Mind is followed by a gerund: waking up." },
+        { prompt: "I want ______ the Golden Gate Bridge. (see)", answers: ["to see"], explain: "Want is followed by to + the base verb: to see." },
+        { prompt: "They avoid ______ too fast on rainy roads. (drive)", answers: ["driving"], explain: "Avoid is followed by a gerund: driving." },
+        { prompt: "He plans ______ a new guitar in Nashville. (buy)", answers: ["to buy"], explain: "Plan is followed by to + the base verb: to buy." },
+        { prompt: 'I practise ______ the guitar every evening. (play)', answers: ['playing'], explain: 'Practise is followed by a gerund: playing.' },
+        { prompt: 'Imagine ______ across the whole country! (cycle)', answers: ['cycling'], explain: 'Imagine is followed by a gerund: cycling.' },
+        { prompt: "Don't give up ______ new words. (learn)", answers: ['learning'], explain: 'Give up is followed by a gerund: learning.' },
+        { prompt: 'We agreed ______ at the hotel. (meet)', answers: ['to meet'], explain: 'Agree is followed by to + the base verb: to meet.' },
+        { prompt: 'He offered ______ my suitcase. (carry)', answers: ['to carry'], explain: 'Offer is followed by to + the base verb: to carry.' },
+        { prompt: 'The children refused ______ to bed. (go)', answers: ['to go'], explain: 'Refuse is followed by to + the base verb: to go.' },
+        { prompt: 'I would like ______ Hollywood one day. (see)', answers: ['to see'], explain: 'Would like is followed by to + the base verb: to see.' }
       ];
       const sortVerbs = [
         { word: "enjoy", type: "gerund" }, { word: "finish", type: "gerund" },
         { word: "avoid", type: "gerund" }, { word: "mind", type: "gerund" },
         { word: "want", type: "infinitive" }, { word: "hope", type: "infinitive" },
-        { word: "decide", type: "infinitive" }, { word: "plan", type: "infinitive" }
+        { word: "decide", type: "infinitive" }, { word: "plan", type: "infinitive" },
+        { word: "suggest", type: "gerund" },
+        { word: "keep", type: "gerund" },
+        { word: "practise", type: "gerund" },
+        { word: "imagine", type: "gerund" },
+        { word: "give up", type: "gerund" },
+        { word: "promise", type: "infinitive" },
+        { word: "learn", type: "infinitive" },
+        { word: "agree", type: "infinitive" },
+        { word: "offer", type: "infinitive" },
+        { word: "refuse", type: "infinitive" },
+        { word: "would like", type: "infinitive" }
       ];
-      const defaultState = () => ({ xp: 0, completed: { quiz: [], gap: [] }, sortBonus: false });
+      const bothQuestions = [
+        { prompt: 'I like ______ in the sea. (swim)', answers: ['only “swimming”', 'only “to swim”', 'both are possible'], correct: 2, explain: 'Like can take both forms: like swimming / like to swim.' },
+        { prompt: 'We would love ______ Chicago. (visit)', answers: ['only “visiting”', 'only “to visit”', 'both are possible'], correct: 1, explain: 'Would love is followed by the to-infinitive only.' },
+        { prompt: 'It started ______ at noon. (rain)', answers: ['only “raining”', 'only “to rain”', 'both are possible'], correct: 2, explain: 'Start can take both forms: started raining / started to rain.' },
+        { prompt: 'They enjoy ______ road trips. (take)', answers: ['only “taking”', 'only “to take”', 'both are possible'], correct: 0, explain: 'Enjoy is followed by a gerund only.' },
+        { prompt: 'Emma loves ______ photos. (take)', answers: ['only “taking”', 'only “to take”', 'both are possible'], correct: 2, explain: 'Love can take both forms: loves taking / loves to take.' },
+        { prompt: '★ We were hungry, so we stopped ______ something. (We took a break in order to eat.)', answers: ['eating', 'to eat'], correct: 1, explain: 'Stop to do = pause in order to do something.' },
+        { prompt: '★ Please stop ______! I can’t hear the guide.', answers: ['talking', 'to talk'], correct: 0, explain: 'Stop doing = end an activity.' },
+        { prompt: '★ Remember ______ your passport tomorrow!', answers: ['packing', 'to pack'], correct: 1, explain: 'Remember to do = don’t forget a task.' },
+        { prompt: '★ I remember ______ the ocean for the first time when I was five.', answers: ['seeing', 'to see'], correct: 0, explain: 'Remember doing = a memory of the past.' },
+        { prompt: '★ Oh no, I forgot ______ the door! It is still open.', answers: ['locking', 'to lock'], correct: 1, explain: 'Forget to do = you did not do a task.' },
+        { prompt: '★ I will never forget ______ the Grand Canyon last summer.', answers: ['seeing', 'to see'], correct: 0, explain: 'Forget doing = about a memory of the past.' }
+      ];
+      const prepQuestions = [
+        { prompt: 'I’m interested in ______ about American history.', answers: ['learning', 'to learn', 'learn'], correct: 0, explain: 'After a preposition (in) use a gerund.' },
+        { prompt: 'She is good at ______ maps.', answers: ['read', 'reading', 'to read'], correct: 1, explain: 'After a preposition (at) use a gerund.' },
+        { prompt: 'Thank you for ______ us.', answers: ['to help', 'help', 'helping'], correct: 2, explain: 'After a preposition (for) use a gerund.' },
+        { prompt: '______ is fun.', answers: ['Swim', 'Swimming', 'Swims'], correct: 1, explain: 'A gerund can be the subject of a sentence.' },
+        { prompt: 'We are thinking about ______ to Seattle.', answers: ['flying', 'to fly', 'fly'], correct: 0, explain: 'After a preposition (about) use a gerund.' },
+        { prompt: '______ a new language takes time.', answers: ['Learn', 'Learning', 'Learns'], correct: 1, explain: 'A gerund can be the subject of a sentence.' },
+        { prompt: 'He left without ______ goodbye.', answers: ['to say', 'said', 'saying'], correct: 2, explain: 'After a preposition (without) use a gerund.' },
+        { prompt: 'I’m looking forward to ______ you.', answers: ['see', 'seeing', 'saw'], correct: 1, explain: 'Here “to” is a preposition: look forward to seeing.' }
+      ];
+      const fixQuestions = [
+        { prompt: 'I enjoy to travel by train.', answers: ['I enjoy travelling by train.', 'I enjoy traveling by train.'], explain: 'Rule: enjoy + gerund. I enjoy travelling by train.' },
+        { prompt: 'We decided visiting the museum.', answers: ['We decided to visit the museum.'], explain: 'Rule: decide + to-infinitive. We decided to visit the museum.' },
+        { prompt: 'She is good at draw.', answers: ['She is good at drawing.'], explain: 'Rule: preposition + gerund. She is good at drawing.' },
+        { prompt: 'He hopes seeing a baseball game.', answers: ['He hopes to see a baseball game.'], explain: 'Rule: hope + to-infinitive. He hopes to see a baseball game.' },
+        { prompt: 'Do you mind to wait here?', answers: ['Do you mind waiting here?'], explain: 'Rule: mind + gerund. Do you mind waiting here?' },
+        { prompt: 'They refused paying the bill.', answers: ['They refused to pay the bill.'], explain: 'Rule: refuse + to-infinitive. They refused to pay the bill.' },
+        { prompt: 'Cycle is my favourite hobby.', answers: ['Cycling is my favourite hobby.', 'Cycling is my favorite hobby.'], explain: 'Rule: gerund as subject. Cycling is my favourite hobby.' },
+        { prompt: 'I would like visiting Miami.', answers: ['I would like to visit Miami.'], explain: 'Rule: would like + to-infinitive. I would like to visit Miami.' },
+        { prompt: 'You should practise to speak English.', answers: ['You should practise speaking English.', 'You should practice speaking English.'], explain: 'Rule: practise + gerund. You should practise speaking English.' }
+      ];
+      const facts = [
+        { text: 'The Statue of Liberty was a gift from France. It was dedicated in 1886.', question: 'Which country gave the statue to the USA?', answers: ['France', 'Spain', 'Canada'], correct: 0 },
+        { text: 'Chicago lies on the shore of Lake Michigan, one of the five Great Lakes.', question: 'Which lake is Chicago on?', answers: ['Lake Superior', 'Lake Michigan', 'Lake Erie'], correct: 1 },
+        { text: 'Nashville is the capital of Tennessee. Its nickname is “Music City”.', question: 'Which music is Nashville especially famous for?', answers: ['Country', 'Opera', 'Techno'], correct: 0 },
+        { text: 'Miami is in Florida. The Everglades, a huge wetland with alligators, are nearby.', question: 'Which animal can you see in the Everglades?', answers: ['Polar bear', 'Kangaroo', 'Alligator'], correct: 2 },
+        { text: 'Dallas is in Texas. Only Alaska is a bigger US state than Texas.', question: 'Which state is bigger than Texas?', answers: ['California', 'Alaska', 'Florida'], correct: 1 },
+        { text: 'Hollywood is a district of Los Angeles and the centre of the US film industry.', question: 'What is Hollywood famous for?', answers: ['Films', 'Cars', 'Cheese'], correct: 0 },
+        { text: 'The Golden Gate Bridge opened in 1937. Its colour is called “International Orange”.', question: 'What colour is the bridge?', answers: ['Gold', 'Orange', 'Silver'], correct: 1 },
+        { text: 'The Space Needle in Seattle was built for the World’s Fair in 1962.', question: 'What was the Space Needle built for?', answers: ['A space mission', 'The Olympic Games', 'The World’s Fair'], correct: 2 },
+        { text: 'Washington, D.C. is the capital of the USA. It is not part of any state.', question: 'Who lives and works in the White House?', answers: ['The President', 'The mayor of New York', 'The King'], correct: 0 }
+      ];
+      const journalTasks = [
+        { verb: "enjoy", type: "g", pattern: "enjoy(?:s|ed)?" },
+        { verb: "want", type: "i", pattern: "want(?:s|ed)?" },
+        { verb: "finish", type: "g", pattern: "finish(?:es|ed)?" },
+        { verb: "hope", type: "i", pattern: "hope(?:s|d)?" },
+        { verb: "avoid", type: "g", pattern: "avoid(?:s|ed)?" },
+        { verb: "decide", type: "i", pattern: "decide(?:s|d)?" },
+        { verb: "suggest", type: "g", pattern: "suggest(?:s|ed)?" },
+        { verb: "would like", type: "i", pattern: "(?:would|'d) like" },
+        { verb: "imagine", type: "g", pattern: "imagine(?:s|d)?" }
+      ];
+      const vocabList = [
+        { en: 'contrast', de: 'der Kontrast' },
+        { en: 'urban', de: 'städtisch' },
+        { en: 'sparse', de: 'dünn, spärlich' },
+        { en: 'populated', de: 'besiedelt' },
+        { en: 'rural', de: 'ländlich' },
+        { en: 'degree Fahrenheit', de: 'Grad Fahrenheit' },
+        { en: 'European', de: 'Europäer' },
+        { en: 'cultural', de: 'kulturell' },
+        { en: 'redwood tree', de: 'der Mammutbaum' },
+        { en: 'foot/feet', de: 'Fuß (Längenmaß)' },
+        { en: 'to fly, flew, flown', de: 'hissen' },
+        { en: 'a (day, week, year)', de: 'pro (Tag/Woche/Jahr)' },
+        { en: 'scenery', de: 'die Landschaft' },
+        { en: 'simply', de: 'einfach, nur' },
+        { en: 'dense', de: 'dicht' },
+        { en: 'in the country', de: 'auf dem Land' },
+        { en: 'mountainous', de: 'bergig' },
+        { en: 'flat', de: 'flach, eben' },
+        { en: 'wealthy', de: 'wohlhabend' },
+        { en: 'wasteful', de: 'verschwenderisch' },
+        { en: 'luxury', de: 'der Luxus' },
+        { en: 'to represent', de: 'repräsentieren' },
+        { en: 'to symbolize', de: 'symbolisieren' },
+        { en: 'harsh', de: 'rau' },
+        { en: 'standard of living', de: 'der Lebensstandard' },
+        { en: 'to become friends', de: 'sich anfreunden, Freundschaft schließen' },
+        { en: 'vacation', de: 'die Ferien' },
+        { en: 'dude', de: 'der Kumpel' },
+        { en: 'US', de: 'US-amerikanisch' },
+        { en: 'to have no clue', de: 'keine Ahnung haben' },
+        { en: 'route planner', de: 'der Routenplaner' },
+        { en: 'Brit', de: 'Brite/Britin' },
+        { en: 'wheat', de: 'der Weizen' },
+        { en: 'to ride, rode, ridden', de: 'reiten' },
+        { en: 'complete', de: 'vervollständigen' },
+        { en: 'impression', de: 'der Eindruck' },
+        { en: 'orientation', de: 'die Orientierung' },
+        { en: 'to give talk', de: 'einen Vortrag halten' },
+        { en: 'suburb', de: 'der Vorort' },
+        { en: 'suburban', de: 'vorstädtisch' },
+        { en: 'hallway', de: 'der Flur' },
+        { en: 'hall pass', de: 'Erlaubnis, sich während des Unterrichts auf dem Flur aufzuhalten' },
+        { en: 'walk-in closet', de: 'begehbarer Kleiderschrank' },
+        { en: 'to be around', de: 'da sein, in der Nähe sein' },
+        { en: 'not until', de: 'nicht vor' },
+        { en: 'store', de: 'der Laden' },
+        { en: 'drive', de: 'die Einfahrt' },
+        { en: 'along for the ride', de: 'mit dabei' },
+        { en: 'ride', de: 'Ritt, Fahrt' },
+        { en: 'curfew', de: 'die Ausgangssperre' },
+        { en: 'to meet up', de: 'sich treffen' },
+        { en: 'downtown', de: 'die Innenstadt' },
+        { en: 'to get used to sth', de: 'sich an etwas gewöhnen' },
+        { en: 'floor', de: 'das Stockwerk' },
+        { en: 'elevator', de: 'der Aufzug' },
+        { en: 'luckily', de: 'glücklicherweise' },
+        { en: 'movie theater', de: 'das Kino' },
+        { en: "I'm afraid...", de: 'Leider...' },
+        { en: 'to keep in touch', de: 'in Verbindung bleiben' },
+        { en: 'to keep, kept, kept', de: 'weiter tun; immer wieder tun' },
+        { en: 'no wonder', de: 'kein Wunder' },
+        { en: 'Pilgrim', de: 'der Pilger' },
+        { en: 'to practice a religion', de: 'eine Religion ausüben' },
+        { en: 'survivor', de: 'der/die Überlebende' },
+        { en: 'Native American', de: 'amerikanischer Ureinwohner' },
+        { en: 'harvest', de: 'die Ernte' },
+        { en: 'to give thanks', de: 'danken' },
+        { en: 'Indian', de: 'der Indianer' },
+        { en: 'dish', de: 'das Gericht' },
+        { en: 'instead of', de: 'anstatt' },
+        { en: 'to mind', de: 'etwas dagegen haben' },
+        { en: 'in the middle of nowhere', de: 'mitten im Nirgendwo' },
+        { en: "to find one's way around", de: 'sich zurechtfinden' },
+        { en: 'to be tired', de: 'müde sein' },
+        { en: 'likes', de: 'die Vorlieben' },
+        { en: 'dislikes', de: 'die Abneigungen' },
+        { en: 'to unpack', de: 'auspacken' },
+        { en: 'to dislike', de: 'nicht mögen' },
+        { en: 'to be crazy about', de: 'verrückt sein nach' },
+        { en: 'insecure', de: 'unsicher' },
+        { en: 'foreground', de: 'der Vordergrund' },
+        { en: 'committee', de: 'das Komitee' },
+        { en: 'period', de: 'die Unterrichtsstunde' },
+        { en: 'geek', de: 'der Außenseiter' },
+        { en: 'What a...', de: 'Was für ein...' },
+        { en: 'shopper', de: 'der Käufer' },
+        { en: 'child labor', de: 'die Kinderarbeit' },
+        { en: 'sweatshop', de: 'der Ausbeuterbetrieb' },
+        { en: 'to demonstrate', de: 'demonstrieren' },
+        { en: 'right', de: 'das Recht' },
+        { en: 'whether', de: 'ob' },
+        { en: 'to prefer', de: 'vorziehen' },
+        { en: 'might', de: 'könnte (vielleicht)' },
+        { en: 'to argue', de: 'streiten' },
+        { en: 'to clean out', de: 'ausräumen, entrümpeln' },
+        { en: 'clothing drive', de: 'die Kleidersammlung' }
+      ];
+
+      function buildVocabBanks() {
+        function pickDistractors(correct, count) {
+          const pool = vocabList.map(v => v.de).filter(d => d !== correct);
+          const picked = [];
+          while (picked.length < count && pool.length) {
+            const index = Math.floor(Math.random() * pool.length);
+            picked.push(pool.splice(index, 1)[0]);
+          }
+          return picked;
+        }
+        const quiz = vocabList.map(item => {
+          const options = pickDistractors(item.de, 3);
+          const correctPos = Math.floor(Math.random() * 4);
+          options.splice(correctPos, 0, item.de);
+          return { prompt: `${item.en}`, answers: options, correct: correctPos, explain: `${item.en} = ${item.de}` };
+        });
+        const gap = vocabList.map(item => ({
+          prompt: `${item.de} → ______`,
+          answers: [item.en],
+          explain: `${item.de} = ${item.en}`
+        }));
+        return { quiz, gap };
+      }
+      const vocabBanks = buildVocabBanks();
+
+      // Vocab question banks are generated at load time from vocabList (see buildVocabBanks below).
+
+      const banks = {
+        quiz: { list: quizQuestions, typed: false, title: "✏️ Multiple choice challenge", hint: "Choose the correct verb form." },
+        gap: { list: gapQuestions, typed: true, title: "🧩 Fill in the gap", hint: "Put the verb in brackets into the correct form." },
+        both: { list: bothQuestions, typed: false, title: "🔀 Both forms?", hint: "Which form works? Questions with ★ are for experts: the meaning matters." },
+        prep: { list: prepQuestions, typed: false, title: "🚦 Prepositions & subjects", hint: "Find the correct form after a preposition or at the start of a sentence." },
+        fix: { list: fixQuestions, typed: true, title: "🔧 Fix the mistake", hint: "Each sentence has one mistake. Type the whole sentence correctly." },
+        vquiz: { list: vocabBanks.quiz, typed: false, title: "🧠 Vocab quiz: Unit 1", hint: "Choose the correct German translation.", vocab: true },
+        vgap: { list: vocabBanks.gap, typed: true, title: "📝 Vocab gap fill: Unit 1", hint: "Type the English word or phrase for the German translation shown.", vocab: true }
+      };
+      const keys = Object.keys(banks);
+      const defaultState = () => ({ xp: 0, completed: Object.fromEntries(keys.map(k => [k, []])), queue: {}, missed: {}, sortBonus: false, journal: {}, facts: {}, vocabQuiz: [], vocabGap: [], matchBest: null });
       let state = defaultState();
+      const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         if (saved && Number.isFinite(saved.xp) && saved.xp >= 0) {
           state.xp = Math.floor(saved.xp);
-          state.completed.quiz = Array.isArray(saved.completed?.quiz) ? saved.completed.quiz.filter(Number.isInteger) : [];
-          state.completed.gap = Array.isArray(saved.completed?.gap) ? saved.completed.gap.filter(Number.isInteger) : [];
+          keys.forEach(k => {
+            if (Array.isArray(saved.completed?.[k])) state.completed[k] = saved.completed[k].filter(Number.isInteger);
+            if (Array.isArray(saved.queue?.[k])) state.queue[k] = saved.queue[k].filter(Number.isInteger);
+          });
+          if (isObject(saved.missed)) state.missed = saved.missed;
+          if (isObject(saved.journal)) state.journal = saved.journal;
+          if (isObject(saved.facts)) state.facts = saved.facts;
+          if (Array.isArray(saved.vocabQuiz)) state.vocabQuiz = saved.vocabQuiz.filter(Number.isInteger);
+          if (Array.isArray(saved.vocabGap)) state.vocabGap = saved.vocabGap.filter(Number.isInteger);
+          if (Number.isFinite(saved.matchBest) && saved.matchBest >= 0) state.matchBest = saved.matchBest;
           state.sortBonus = saved.sortBonus === true;
         }
       } catch {
@@ -366,16 +638,42 @@
 
       const route = document.querySelector("#route");
       const activity = document.querySelector("#activity-content");
-      const quizIndex = () => quizQuestions.findIndex((_, index) => !state.completed.quiz.includes(index));
-      const gapIndex = () => gapQuestions.findIndex((_, index) => !state.completed.gap.includes(index));
       let activeActivity = "quiz";
-      let currentQuiz = quizIndex() < 0 ? 0 : quizIndex();
-      let currentGap = gapIndex() < 0 ? 0 : gapIndex();
-      let quizLocked = state.completed.quiz.length < quizQuestions.length && state.completed.quiz.includes(currentQuiz);
-      let gapLocked = state.completed.gap.length < gapQuestions.length && state.completed.gap.includes(currentGap);
       let selectedVerb = null;
       const placedVerbs = { gerund: [], infinitive: [] };
       let sortChecked = false;
+      let journalCity = 0;
+      const session = {};
+
+      function shuffle(list) {
+        const copy = [...list];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+      const escapeHTML = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+      const normalize = text => text.toLocaleLowerCase().replace(/[’‘´`]/g, "'").replace(/\s+/g, " ").trim().replace(/\s*[.!?]+$/, "");
+
+      // Open questions come first in random order; missed ones move to the end.
+      function nextQuestion(key) {
+        const total = banks[key].list.length;
+        const done = state.completed[key];
+        let queue = (state.queue[key] || []).filter(i => i >= 0 && i < total && !done.includes(i));
+        const known = new Set(queue);
+        queue = queue.concat(shuffle([...Array(total).keys()].filter(i => !done.includes(i) && !known.has(i))));
+        state.queue[key] = queue;
+        let index;
+        if (queue.length) index = queue[0];
+        else {
+          const previous = session[key]?.index;
+          do { index = Math.floor(Math.random() * total); } while (total > 1 && index === previous);
+        }
+        const answers = banks[key].list[index].answers;
+        session[key] = { index, locked: false, message: "", order: banks[key].typed ? [] : shuffle([...answers.keys()]), wrong: [] };
+        save();
+      }
 
       function save() {
         try {
@@ -386,7 +684,7 @@
       }
 
       function renderProgress() {
-        const cityIndex = Math.max(0, cities.reduce((last, city, index) => state.xp >= city.xp ? index : last, 0));
+        const cityIndex = cities.reduce((last, city, index) => state.xp >= city.xp ? index : last, 0);
         const currentCity = cities[cityIndex];
         const nextCity = cities[cityIndex + 1];
         document.querySelector("#xp-total").textContent = state.xp;
@@ -395,12 +693,13 @@
         route.innerHTML = cities.map((city, index) => {
           const unlocked = state.xp >= city.xp;
           const isCurrent = index === cityIndex;
-          return `<div class="city${unlocked ? " unlocked" : ""}${isCurrent ? " current" : ""}"${isCurrent ? ' aria-current="step"' : ""} aria-label="${city.name}, ${unlocked ? (isCurrent ? "current stop" : "unlocked") : `unlocks at ${city.xp} XP`}">
+          return `<button type="button" data-city="${index}" ${unlocked ? "" : "disabled"} class="city${unlocked ? " unlocked" : ""}${isCurrent ? " current" : ""}"${isCurrent ? ' aria-current="step"' : ""} aria-label="${city.name}, ${unlocked ? (isCurrent ? "current stop" : "unlocked") : `unlocks at ${city.xp} XP`}">
             <span class="city-icon" aria-hidden="true">${city.icon}</span>
             <span class="city-name">${city.name}</span>
             <span class="city-state">${isCurrent ? "You are here!" : unlocked ? "Unlocked" : `${city.xp} XP`}</span>
-          </div>`;
+          </button>`;
         }).join("");
+        route.querySelectorAll("[data-city]").forEach(button => button.addEventListener("click", () => showFact(Number(button.dataset.city))));
         const progress = nextCity ? Math.min(100, ((state.xp - currentCity.xp) / (nextCity.xp - currentCity.xp)) * 100) : 100;
         document.querySelector(".progress-track").setAttribute("aria-valuenow", Math.round(progress));
         document.querySelector("#progress-fill").style.width = `${progress}%`;
@@ -412,10 +711,38 @@
         ).join("");
       }
 
+      function showFact(index) {
+        const fact = facts[index];
+        const box = document.querySelector("#fact-box");
+        const answered = state.facts[index] !== undefined;
+        box.innerHTML = `<div class="fact-box"><h3>${cities[index].icon} Welcome to ${cities[index].name}!</h3><p>${fact.text}</p><p><strong>${fact.question}</strong>${answered ? "" : " (+5 XP on the first try)"}</p>
+          <div class="answers">${shuffle([...fact.answers.keys()]).map(i => `<button class="answer" data-fact="${i}">${fact.answers[i]}</button>`).join("")}</div>
+          <p class="feedback" aria-live="polite"></p><div class="action-row"><button class="primary-button" data-close>Close</button></div></div>`;
+        box.querySelector("[data-close]").addEventListener("click", () => { box.innerHTML = ""; });
+        box.querySelectorAll("[data-fact]").forEach(button => button.addEventListener("click", () => {
+          const correct = Number(button.dataset.fact) === fact.correct;
+          const first = state.facts[index] === undefined;
+          const feedback = box.querySelector(".feedback");
+          button.classList.add(correct ? "correct" : "incorrect");
+          button.disabled = true;
+          if (correct) box.querySelectorAll("[data-fact]").forEach(b => { b.disabled = true; });
+          feedback.textContent = correct ? `That's right!${first ? " +5 XP" : ""}` : "Not quite. Read the fact again!";
+          feedback.className = `feedback ${correct ? "good" : "try"}`;
+          if (first) {
+            state.facts[index] = correct;
+            save();
+            if (correct) awardXP(5);
+          }
+        }));
+      }
+
       function awardXP(amount) {
+        const before = state.xp;
         state.xp += amount;
         save();
         renderProgress();
+        const unlocked = cities.reduce((last, city, index) => before < city.xp && state.xp >= city.xp ? index : last, -1);
+        if (unlocked >= 0) showFact(unlocked);
       }
 
       function setFeedback(message, kind) {
@@ -424,98 +751,131 @@
         feedback.className = `feedback ${kind}`;
       }
 
-      function renderQuiz() {
-        const question = quizQuestions[currentQuiz];
-        const done = state.completed.quiz.length >= quizQuestions.length;
-        activity.setAttribute("aria-labelledby", "tab-quiz");
+      function renderQuestions(key) {
+        const bank = banks[key];
+        if (!session[key]) nextQuestion(key);
+        const current = session[key];
+        const question = bank.list[current.index];
+        const doneCount = state.completed[key].length;
+        const allDone = doneCount >= bank.list.length;
+        const count = allDone ? "ROUND COMPLETE! PRACTICE AGAIN ANYTIME" : `SOLVED FOR XP: ${doneCount} OF ${bank.list.length}`;
+        const off = current.locked ? " disabled" : "";
+        const body = bank.typed
+          ? `${key === "fix" ? `<p class="wrong-sentence">❌ ${question.prompt}</p>` : `<p class="prompt">${question.prompt}</p>`}
+            <form class="text-answer-row" id="typed-form">
+              <label class="sr-only" for="typed-input">Your answer</label>
+              <input class="text-answer" id="typed-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${key === "fix" ? "Type the correct sentence…" : "Type the missing words…"}" value="${escapeHTML(current.value || "")}"${off} required>
+              <button class="primary-button" type="submit"${off}>Check answer</button>
+            </form>`
+          : `<p class="prompt">${question.prompt}</p>
+            <div class="answers" role="group" aria-label="Choose the correct answer">
+              ${current.order.map((answer, position) => {
+                const wrong = current.wrong.includes(answer);
+                const right = current.locked && answer === question.correct;
+                return `<button class="answer${wrong ? " incorrect" : ""}${right ? " correct" : ""}" data-answer="${answer}"${current.locked || wrong ? " disabled" : ""}>${String.fromCharCode(65 + position)}. ${question.answers[answer]}</button>`;
+              }).join("")}
+            </div>`;
+        activity.setAttribute("aria-labelledby", `tab-${key}`);
         activity.innerHTML = `<div class="challenge-top">
-          <div><h2 class="challenge-title">✏️ Multiple choice challenge</h2><p class="challenge-hint">Choose the correct verb form to earn roadtrip XP.</p></div>
-          <span class="points-pill">+10 XP per new answer</span>
+          <div><h2 class="challenge-title">${bank.title}</h2><p class="challenge-hint">${bank.hint}</p></div>
+          <span class="points-pill">+10 XP on the first try</span>
         </div>
-        <div class="question-count">${done ? "ROUND COMPLETE! PRACTICE AGAIN ANYTIME" : `QUESTION ${state.completed.quiz.length + 1} OF ${quizQuestions.length}`}</div>
-        <p class="prompt">${question.prompt.replace("______", "<span aria-label='missing word'>______</span>")}</p>
-        <div class="answers" role="group" aria-label="Choose the correct verb form">
-          ${question.answers.map((answer, index) => `<button class="answer" data-answer="${index}"${quizLocked ? " disabled" : ""}>${String.fromCharCode(65 + index)}. ${answer}</button>`).join("")}
-        </div>
+        <div class="question-count">${count}</div>
+        ${body}
         <p class="feedback" aria-live="polite"></p>
-        <div class="action-row"><button class="primary-button" id="next-question" ${quizLocked ? "" : "disabled"}>${done ? "Practice again →" : "Next question →"}</button></div>`;
-        activity.querySelectorAll(".answer").forEach(button => button.addEventListener("click", () => {
-          if (quizLocked) return;
-          const correct = Number(button.dataset.answer) === question.correct;
+        <div class="action-row"><button class="primary-button" id="next-question" ${current.locked ? "" : "disabled"}>Next question →</button></div>`;
+        if (current.message) setFeedback(current.message, current.kind);
+
+        function answer(correct) {
+          const id = `${key}-${current.index}`;
+          const solved = state.completed[key].includes(current.index);
           if (correct) {
-            button.classList.add("correct");
-            activity.querySelectorAll(".answer").forEach(choice => { choice.disabled = true; });
-            quizLocked = true;
-            if (!state.completed.quiz.includes(currentQuiz)) {
-              state.completed.quiz.push(currentQuiz);
-              awardXP(10);
-              setFeedback(`That's right! ${question.explain} +10 XP`, "good");
-            } else {
-              setFeedback(`That's right! ${question.explain} Practice answer — no extra XP this time.`, "good");
+            current.locked = true;
+            let note = "Practice answer: no extra XP this time.";
+            const earns = !solved && !current.wrong.length && !state.missed[id];
+            if (earns) {
+              state.completed[key].push(current.index);
+              note = "+10 XP";
+            } else if (!solved) {
+              note = "No XP this time, but this question will come back later.";
+              state.queue[key] = state.queue[key].filter(i => i !== current.index).concat(current.index);
+              delete state.missed[id];
             }
-            activity.querySelector("#next-question").disabled = false;
+            current.message = `That's right! ${question.explain} ${note}`;
+            current.kind = "good";
+            save();
+            if (earns) awardXP(10);
           } else {
-            button.classList.add("incorrect");
-            button.disabled = true;
-            setFeedback("Not quite — try the other form. Check the grammar pit stop below!", "try");
+            if (!solved) state.missed[id] = true;
+            current.message = bank.typed ? "Not quite. Check your spelling and the grammar pit stop below, then try again." : "Not quite. Try again and check the grammar pit stop below!";
+            current.kind = "try";
+            save();
           }
+          renderQuestions(key);
+          if (current.locked) activity.querySelector("#next-question").focus({ preventScroll: true });
+          else activity.querySelector("#typed-input")?.select();
+        }
+
+        activity.querySelectorAll("[data-answer]").forEach(button => button.addEventListener("click", () => {
+          if (current.locked) return;
+          const chosen = Number(button.dataset.answer);
+          if (chosen !== question.correct) current.wrong.push(chosen);
+          answer(chosen === question.correct);
         }));
+        activity.querySelector("#typed-form")?.addEventListener("submit", event => {
+          event.preventDefault();
+          if (current.locked) return;
+          current.value = activity.querySelector("#typed-input").value;
+          const correct = question.answers.some(expected => normalize(current.value) === normalize(expected));
+          if (!correct) current.wrong.push(current.value);
+          answer(correct);
+        });
         activity.querySelector("#next-question").addEventListener("click", () => {
-          if (!quizLocked && !done) return;
-          const next = quizIndex();
-          currentQuiz = next < 0 ? (currentQuiz + 1) % quizQuestions.length : next;
-          quizLocked = state.completed.quiz.length < quizQuestions.length && state.completed.quiz.includes(currentQuiz);
-          renderQuiz();
-          activity.querySelector(".prompt").focus?.();
+          if (!current.locked) return;
+          // A missed question that was just repeated stays at the end of the queue.
+          nextQuestion(key);
+          renderQuestions(key);
+          activity.querySelector("#typed-input")?.focus();
         });
       }
 
-      function renderGap() {
-        const question = gapQuestions[currentGap];
-        const done = state.completed.gap.length >= gapQuestions.length;
-        activity.setAttribute("aria-labelledby", "tab-gap");
+      function renderJournal() {
+        const unlocked = cities.map((city, index) => index).filter(index => state.xp >= cities[index].xp);
+        if (!unlocked.includes(journalCity)) journalCity = 0;
+        const task = journalTasks[journalCity];
+        const entry = typeof state.journal[journalCity] === "string" ? state.journal[journalCity] : "";
+        activity.setAttribute("aria-labelledby", "tab-journal");
         activity.innerHTML = `<div class="challenge-top">
-          <div><h2 class="challenge-title">🧩 Fill in the gap</h2><p class="challenge-hint">Type the missing verb form, then check your answer.</p></div>
-          <span class="points-pill">+10 XP per new answer</span>
+          <div><h2 class="challenge-title">📓 My travel journal</h2><p class="challenge-hint">Write your own sentence about each city you have unlocked.</p></div>
+          <span class="points-pill">+10 XP per city</span>
         </div>
-        <div class="question-count">${done ? "ROUND COMPLETE! PRACTICE AGAIN ANYTIME" : `QUESTION ${state.completed.gap.length + 1} OF ${gapQuestions.length}`}</div>
-        <p class="prompt">${question.prompt}</p>
-        <form class="text-answer-row" id="gap-form">
-          <label class="sr-only" for="gap-input">Your answer</label>
-          <input class="text-answer" id="gap-input" autocomplete="off" placeholder="Type the missing words…" ${gapLocked ? "disabled" : ""} required>
-          <button class="primary-button" type="submit" ${gapLocked ? "disabled" : ""}>Check answer</button>
+        <label class="sr-only" for="journal-city">City</label>
+        <select id="journal-city">${unlocked.map(i => `<option value="${i}"${i === journalCity ? " selected" : ""}>${cities[i].name}${state.journal[i] ? " ✓" : ""}</option>`).join("")}</select>
+        <p class="prompt">Write a sentence about ${cities[journalCity].name} with “${task.verb}”.</p>
+        <form class="text-answer-row" id="journal-form">
+          <label class="sr-only" for="journal-input">Your sentence</label>
+          <input class="text-answer" id="journal-input" autocomplete="off" maxlength="200" value="${escapeHTML(entry)}" placeholder="Write at least five words…" required>
+          <button class="primary-button" type="submit">Save sentence</button>
         </form>
         <p class="feedback" aria-live="polite"></p>
-        <div class="action-row"><button class="primary-button" id="next-gap" ${gapLocked ? "" : "disabled"}>${done ? "Practice again →" : "Next question →"}</button></div>`;
-        activity.querySelector("#gap-form").addEventListener("submit", event => {
+        <p class="challenge-hint">The game only checks the verb pattern. Ask a partner or your teacher to check the rest.</p>
+        <ul class="journal-list">${cities.map((city, i) => typeof state.journal[i] === "string" ? `<li><strong>${city.name}:</strong> ${escapeHTML(state.journal[i])}</li>` : "").join("")}</ul>`;
+        activity.querySelector("#journal-city").addEventListener("change", event => { journalCity = Number(event.target.value); renderJournal(); });
+        activity.querySelector("#journal-form").addEventListener("submit", event => {
           event.preventDefault();
-          if (gapLocked) return;
-          const input = activity.querySelector("#gap-input");
-          const answer = input.value.trim().toLocaleLowerCase().replace(/\s+/g, " ");
-          if (question.answers.some(expected => answer === expected.toLocaleLowerCase())) {
-            gapLocked = true;
-            input.disabled = true;
-            activity.querySelector("#gap-form button").disabled = true;
-            if (!state.completed.gap.includes(currentGap)) {
-              state.completed.gap.push(currentGap);
-              awardXP(10);
-              setFeedback(`Correct! ${question.explain} +10 XP`, "good");
-            } else {
-              setFeedback(`Correct! ${question.explain} Practice answer — no extra XP this time.`, "good");
-            }
-            activity.querySelector("#next-gap").disabled = false;
-          } else {
-            setFeedback("Not quite — try again. Think about which verb pattern comes after the first verb.", "try");
-            input.select();
+          const text = activity.querySelector("#journal-input").value.trim();
+          const form = task.type === "g" ? "\\s+(?!(?:thing|something|anything|nothing)\\b)[a-z]+ing\\b" : "\\s+to\\s+(?![a-z]{2,}ing\\b)[a-z]+";
+          const clean = normalize(text);
+          if (clean.split(" ").length < 5) return setFeedback("Write at least five words.", "try");
+          if (!new RegExp(`(?:\\b|(?='))${task.pattern}${form}`).test(clean)) {
+            return setFeedback(`Use “${task.verb}” followed directly by ${task.type === "g" ? "a gerund (verb + -ing)" : "to + base verb"}.`, "try");
           }
-        });
-        activity.querySelector("#next-gap").addEventListener("click", () => {
-          if (!gapLocked && !done) return;
-          const next = gapIndex();
-          currentGap = next < 0 ? (currentGap + 1) % gapQuestions.length : next;
-          gapLocked = state.completed.gap.length < gapQuestions.length && state.completed.gap.includes(currentGap);
-          renderGap();
-          activity.querySelector("#gap-input").focus();
+          const first = typeof state.journal[journalCity] !== "string";
+          state.journal[journalCity] = text;
+          save();
+          if (first) awardXP(10);
+          renderJournal();
+          setFeedback(`Saved! Your verb pattern is correct.${first ? " +10 XP" : ""}`, "good");
         });
       }
 
@@ -525,6 +885,11 @@
         const correctCount = Object.entries(placedVerbs).reduce((total, [type, words]) =>
           total + words.filter(word => sortVerbs.find(item => item.word === word)?.type === type).length, 0);
         const complete = allSorted && correctCount === sortVerbs.length;
+        const justEarned = complete && !state.sortBonus;
+        if (justEarned) {
+          state.sortBonus = true;
+          awardXP(30);
+        }
         activity.innerHTML = `<div class="challenge-top">
           <div><h2 class="challenge-title">🎯 Verb sorting challenge</h2><p class="challenge-hint">Sort each verb by the form that follows it.</p></div>
           <span class="points-pill">${state.sortBonus ? "Bonus earned! ✓" : "+30 XP bonus"}</span>
@@ -544,7 +909,7 @@
             }).join("")}</div>
           </div>`).join("")}
         </div>
-        <p class="feedback ${complete ? "good" : ""}" aria-live="polite">${sortChecked && !complete ? "Some verbs are in the wrong category. Move them and check again!" : complete ? (state.sortBonus ? "Perfect sorting! Your bonus has already been collected. 🎉" : "Perfect sorting! You earned the 30 XP bonus! 🎉") : ""}</p>
+        <p class="feedback ${complete ? "good" : ""}" aria-live="polite">${sortChecked && !complete ? "Some verbs are in the wrong category. Move them and check again!" : complete ? (justEarned ? "Perfect sorting! You earned the 30 XP bonus! 🎉" : "Perfect sorting! Your bonus has already been collected. 🎉") : ""}</p>
         <div class="action-row"><button class="primary-button" id="check-sort" ${allSorted ? "" : "disabled"}>${complete ? "Sort again" : "Check my sorting"}</button></div>`;
 
         activity.querySelectorAll("[data-verb]").forEach(chip => {
@@ -580,12 +945,6 @@
             selectedVerb = null;
           } else {
             sortChecked = true;
-            const nowComplete = placedVerbs.gerund.length + placedVerbs.infinitive.length === sortVerbs.length &&
-              Object.entries(placedVerbs).every(([type, words]) => words.every(word => sortVerbs.find(item => item.word === word)?.type === type));
-            if (nowComplete && !state.sortBonus) {
-              state.sortBonus = true;
-              awardXP(30);
-            }
           }
           renderSort();
         });
@@ -601,6 +960,77 @@
         sortChecked = false;
       }
 
+      let matchRound = null;
+
+      function newMatchRound() {
+        const shuffled = shuffle(vocabList);
+        const pairs = shuffled.slice(0, 8);
+        const enCards = pairs.map((item, i) => ({ id: `en${i}`, pairId: i, label: item.en }));
+        const deCards = pairs.map((item, i) => ({ id: `de${i}`, pairId: i, label: item.de }));
+        matchRound = {
+          cards: shuffle([...enCards, ...deCards]),
+          matched: [],
+          selected: null,
+          mistakes: 0,
+          wrongFlash: []
+        };
+      }
+
+      function renderVocabMatch() {
+        if (!matchRound) newMatchRound();
+        const round = matchRound;
+        const complete = round.matched.length === 8;
+        activity.setAttribute("aria-labelledby", "tab-vmatch");
+        activity.innerHTML = `<div class="challenge-top">
+          <div><h2 class="challenge-title">🃏 Vocab match: Unit 1</h2><p class="challenge-hint">Tap an English word, then its German translation. 8 new pairs each round.</p></div>
+          <span class="points-pill">+15 XP for 0 mistakes</span>
+        </div>
+        <div class="match-grid" role="group" aria-label="Vocabulary matching cards">
+          ${round.cards.map(card => {
+            const matched = round.matched.includes(card.pairId);
+            const selected = round.selected === card.id;
+            const wrong = round.wrongFlash.includes(card.id);
+            return `<button class="match-card${matched ? " matched" : ""}${selected ? " selected" : ""}${wrong ? " wrong" : ""}" data-card="${card.id}" ${matched ? "disabled" : ""}>${card.label}</button>`;
+          }).join("")}
+        </div>
+        <div class="match-meta"><span>Matched: ${round.matched.length} / 8</span><span>Mistakes: ${round.mistakes}</span>${state.matchBest !== null ? `<span>Best: ${state.matchBest} mistakes</span>` : ""}</div>
+        <p class="feedback ${complete ? "good" : ""}" aria-live="polite">${complete ? (round.mistakes === 0 ? "Perfect round! +15 XP 🎉" : "Round complete! Try a mistake-free round next time for XP.") : ""}</p>
+        <div class="action-row"><button class="primary-button" id="new-match-round">${complete ? "Play again →" : "New set of 8 →"}</button></div>`;
+
+        activity.querySelectorAll("[data-card]").forEach(button => button.addEventListener("click", () => {
+          const id = button.dataset.card;
+          const card = round.cards.find(c => c.id === id);
+          if (round.matched.includes(card.pairId)) return;
+          round.wrongFlash = [];
+          if (!round.selected) {
+            round.selected = id;
+          } else if (round.selected === id) {
+            round.selected = null;
+          } else {
+            const other = round.cards.find(c => c.id === round.selected);
+            if (other.pairId === card.pairId && other.id !== card.id) {
+              round.matched.push(card.pairId);
+              round.selected = null;
+              if (round.matched.length === 8) {
+                const firstPerfect = round.mistakes === 0 && state.matchBest !== 0;
+                if (state.matchBest === null || round.mistakes < state.matchBest) state.matchBest = round.mistakes;
+                save();
+                if (firstPerfect) awardXP(15);
+              }
+            } else {
+              round.mistakes += 1;
+              round.wrongFlash = [other.id, card.id];
+              round.selected = null;
+            }
+          }
+          renderVocabMatch();
+        }));
+        activity.querySelector("#new-match-round").addEventListener("click", () => {
+          newMatchRound();
+          renderVocabMatch();
+        });
+      }
+
       function showActivity(name) {
         activeActivity = name;
         document.querySelectorAll(".tab").forEach(tab => {
@@ -608,9 +1038,10 @@
           tab.setAttribute("aria-selected", String(active));
           tab.tabIndex = active ? 0 : -1;
         });
-        if (name === "quiz") renderQuiz();
-        if (name === "gap") renderGap();
         if (name === "sort") renderSort();
+        else if (name === "journal") renderJournal();
+        else if (name === "vmatch") renderVocabMatch();
+        else renderQuestions(name);
       }
 
       document.querySelectorAll(".tab").forEach((tab, index, tabs) => {
