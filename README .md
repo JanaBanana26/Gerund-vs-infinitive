@@ -28,16 +28,16 @@ Questions earn 10 XP only when answered correctly on the first try. Missed quest
 | City | XP to unlock |
 | --- | ---: |
 | New York | 0 |
-| Chicago | 50 |
-| Nashville | 100 |
-| Miami | 150 |
-| Dallas | 200 |
-| Los Angeles | 250 |
-| San Francisco | 300 |
-| Seattle | 350 |
-| Washington D.C. | 400 |
+| Chicago | 300 |
+| Nashville | 600 |
+| Miami | 950 |
+| Dallas | 1300 |
+| Los Angeles | 1700 |
+| San Francisco | 2100 |
+| Seattle | 2500 |
+| Washington D.C. | 2900 |
 
-Badges unlock at 50 XP (Rookie), 100 XP (Traveler), 200 XP (Grammar Hero), 300 XP (Roadtrip Master), and 400 XP (USA Champion).
+Badges unlock at 300 XP (Rookie), 600 XP (Traveler), 1300 XP (Grammar Hero), 2100 XP (Roadtrip Master), and 2900 XP (USA Champion).
 
 ## Deploy with GitHub Pages
 

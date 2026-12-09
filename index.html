@@ -330,21 +330,21 @@
       const STORAGE_KEY = "grammar-roadtrip-usa-progress";
       const cities = [
         { name: "New York", icon: "🗽", xp: 0 },
-        { name: "Chicago", icon: "🌆", xp: 50 },
-        { name: "Nashville", icon: "🎸", xp: 100 },
-        { name: "Miami", icon: "🌴", xp: 150 },
-        { name: "Dallas", icon: "🤠", xp: 200 },
-        { name: "Los Angeles", icon: "🎥", xp: 250 },
-        { name: "San Francisco", icon: "🌉", xp: 300 },
-        { name: "Seattle", icon: "⭐", xp: 350 },
-        { name: "Washington D.C.", icon: "🏛️", xp: 400 }
+        { name: "Chicago", icon: "🌆", xp: 300 },
+        { name: "Nashville", icon: "🎸", xp: 600 },
+        { name: "Miami", icon: "🌴", xp: 950 },
+        { name: "Dallas", icon: "🤠", xp: 1300 },
+        { name: "Los Angeles", icon: "🎥", xp: 1700 },
+        { name: "San Francisco", icon: "🌉", xp: 2100 },
+        { name: "Seattle", icon: "⭐", xp: 2500 },
+        { name: "Washington D.C.", icon: "🏛️", xp: 2900 }
       ];
       const achievements = [
-        { name: "Rookie", icon: "🥉", xp: 50 },
-        { name: "Traveler", icon: "🥈", xp: 100 },
-        { name: "Grammar Hero", icon: "🥇", xp: 200 },
-        { name: "Roadtrip Master", icon: "⭐", xp: 300 },
-        { name: "USA Champion", icon: "🏆", xp: 400 }
+        { name: "Rookie", icon: "🥉", xp: 300 },
+        { name: "Traveler", icon: "🥈", xp: 600 },
+        { name: "Grammar Hero", icon: "🥇", xp: 1300 },
+        { name: "Roadtrip Master", icon: "⭐", xp: 2100 },
+        { name: "USA Champion", icon: "🏆", xp: 2900 }
       ];
       const quizQuestions = [
         { prompt: "I enjoy ______ basketball after school.", answers: ["playing", "to play"], correct: 0, explain: "Enjoy is followed by a gerund: enjoy playing." },
@@ -689,7 +689,7 @@
         const nextCity = cities[cityIndex + 1];
         document.querySelector("#xp-total").textContent = state.xp;
         document.querySelector("#level-label").textContent = `LEVEL ${cityIndex + 1} OF ${cities.length}`;
-        document.querySelector("#current-badge").textContent = state.xp >= 400 ? "USA Champion — you did it! 🎉" : `Currently exploring ${currentCity.name}`;
+        document.querySelector("#current-badge").textContent = state.xp >= 2900 ? "USA Champion — you did it! 🎉" : `Currently exploring ${currentCity.name}`;
         route.innerHTML = cities.map((city, index) => {
           const unlocked = state.xp >= city.xp;
           const isCurrent = index === cityIndex;
